@@ -353,15 +353,22 @@ class MovieETLPipeline:
             cursor = conn.cursor()
             cursor.execute("DELETE FROM ratings")
             
+            # Rename columns to match database schema (camelCase to snake_case)
+            ratings_insert = ratings_df.copy()
+            ratings_insert = ratings_insert.rename(columns={
+                'userId': 'user_id',
+                'movieId': 'movie_id'
+            })
+            
             # Bulk insert ratings for better performance
-            ratings_df.to_sql(
+            ratings_insert.to_sql(
                 'ratings',
                 conn,
                 if_exists='append',
                 index=False,
                 dtype={
-                    'userId': 'INTEGER',
-                    'movieId': 'INTEGER',
+                    'user_id': 'INTEGER',
+                    'movie_id': 'INTEGER',
                     'rating': 'REAL',
                     'timestamp': 'INTEGER'
                 },
